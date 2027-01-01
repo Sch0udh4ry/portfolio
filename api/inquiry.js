@@ -50,6 +50,10 @@ function normalizePayload(body) {
     return body;
 }
 
+function sanitizeHeaderValue(value) {
+    return String(value || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+}
+
 function validateInquiry(payload) {
     if (!payload.name) return 'Please enter your name.';
     if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return 'Please enter a valid email address.';
@@ -63,6 +67,7 @@ function validateInquiry(payload) {
 
 function buildFormspreeBody(payload) {
     const params = new URLSearchParams();
+    const safeName = sanitizeHeaderValue(payload.name);
     const services = Array.isArray(payload.services_needed)
         ? payload.services_needed
         : payload.services_needed
@@ -70,8 +75,8 @@ function buildFormspreeBody(payload) {
             : [];
 
     params.set('_subject', payload.kind === 'quote'
-        ? `New quote request from ${payload.name}`
-        : `New contact request from ${payload.name}`);
+        ? `New quote request from ${safeName}`
+        : `New contact request from ${safeName}`);
     params.set('submission_type', payload.kind || 'contact');
     params.set('page', payload.page || '');
     params.set('name', payload.name || '');
@@ -117,10 +122,10 @@ async function sendWithResend(payload) {
         body: JSON.stringify({
             from: process.env.RESEND_FROM_EMAIL,
             to: [process.env.INQUIRY_TO_EMAIL],
-            reply_to: payload.email,
+            reply_to: sanitizeHeaderValue(payload.email),
             subject: payload.kind === 'quote'
-                ? `New quote request from ${payload.name}`
-                : `New contact request from ${payload.name}`,
+                ? `New quote request from ${sanitizeHeaderValue(payload.name)}`
+                : `New contact request from ${sanitizeHeaderValue(payload.name)}`,
             html: buildEmailHtml(payload),
             text: buildEmailText(payload)
         })

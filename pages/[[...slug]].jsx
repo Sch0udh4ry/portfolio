@@ -72,7 +72,22 @@ export async function getStaticProps({ params }) {
   );
   const htmlClassName = extractMatch(/<html[^>]*class=["']([\s\S]*?)["'][^>]*>/i, html, "");
   const bodyClassName = extractMatch(/<body[^>]*class=["']([\s\S]*?)["'][^>]*>/i, html, "");
-  const bodyMarkup = extractMatch(/<body[^>]*>([\s\S]*?)<\/body>/i, html, "");
+  const rawBodyMarkup = extractMatch(/<body[^>]*>([\s\S]*?)<\/body>/i, html, "");
+  const bodyMarkup = rawBodyMarkup.replace(
+    /<script[^>]*src=["']\/?main\.js["'][^>]*>\s*<\/script>/gi,
+    ""
+  );
+  const keywords = extractMatch(
+    /<meta\s+name=["']keywords["']\s+content=["']([\s\S]*?)["']\s*\/?>/i,
+    html,
+    ""
+  );
+  const ogTags = Array.from(
+    html.matchAll(/<meta\s+property=["'](og:[^"']+)["']\s+content=["']([\s\S]*?)["']\s*\/?>/gi)
+  ).map((match) => ({ property: match[1].trim(), content: match[2].trim() }));
+  const twitterTags = Array.from(
+    html.matchAll(/<meta\s+name=["'](twitter:[^"']+)["']\s+content=["']([\s\S]*?)["']\s*\/?>/gi)
+  ).map((match) => ({ name: match[1].trim(), content: match[2].trim() }));
   const ldJsonBlocks = extractAll(
     /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
     html
@@ -90,10 +105,13 @@ export async function getStaticProps({ params }) {
       canonical,
       description,
       htmlClassName,
+      keywords,
       ldJsonBlocks,
+      ogTags,
       sourceFile,
       tailwindConfig,
       title,
+      twitterTags,
     },
   };
 }
@@ -104,9 +122,12 @@ export default function StaticHtmlPage({
   canonical,
   description,
   htmlClassName,
+  keywords,
   ldJsonBlocks,
+  ogTags,
   tailwindConfig,
   title,
+  twitterTags,
 }) {
   useEffect(() => {
     const previousHtmlClass = document.documentElement.className;
@@ -126,7 +147,14 @@ export default function StaticHtmlPage({
       <Head>
         <title>{title}</title>
         {description ? <meta name="description" content={description} /> : null}
+        {keywords ? <meta name="keywords" content={keywords} /> : null}
         {canonical ? <link rel="canonical" href={canonical} /> : null}
+        {(ogTags || []).map((tag) => (
+          <meta key={tag.property} property={tag.property} content={tag.content} />
+        ))}
+        {(twitterTags || []).map((tag) => (
+          <meta key={tag.name} name={tag.name} content={tag.content} />
+        ))}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600&display=swap" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
         <link rel="stylesheet" href="/style.css" />

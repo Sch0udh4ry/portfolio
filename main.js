@@ -13,15 +13,11 @@ async function initSite() {
 
     // Initialize all logic
     setupNavbar();
-    setupAuthNavigation();
     setupGlobalCTAs();
     setupScrollAnimations();
     setupTextAnimations();
     setupDynamicForms();
     setupTestimonialsCarousel();
-    setupPortalLogin();
-    setupClientPortal();
-    setupPortalLogout();
     setupInteractiveSurfaces();
     setupCountUpMetrics();
 
@@ -38,15 +34,27 @@ function setupNavbar() {
     if (menuBtn && mobileMenu) {
         menuBtn.onclick = (e) => {
             e.preventDefault();
-            mobileMenu.classList.toggle('hidden');
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            menuBtn.setAttribute('aria-expanded', String(!isHidden));
             const icon = menuBtn.querySelector('.material-symbols-outlined');
-            if(icon) icon.textContent = mobileMenu.classList.contains('hidden') ? 'menu' : 'close';
+            if (icon) icon.textContent = isHidden ? 'menu' : 'close';
         };
     }
 
-    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const normalizePath = (p) => {
+        if (!p) return "/";
+        let clean = p.split("#")[0].split("?")[0].replace(/\.html$/i, "");
+        if (clean === "/index" || clean === "index") return "/";
+        if (!clean.startsWith("/")) clean = `/${clean}`;
+        if (clean.length > 1 && clean.endsWith("/")) clean = clean.slice(0, -1);
+        return clean;
+    };
+
+    const currentPage = normalizePath(window.location.pathname);
     document.querySelectorAll('.nav-link').forEach(link => {
-        if (link.getAttribute('href') === currentPage) {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('http') || href.startsWith('#')) return;
+        if (normalizePath(href) === currentPage) {
             link.classList.add('text-blue-600', 'font-bold', 'border-b-2', 'border-blue-600', 'pb-1');
             link.classList.remove('text-slate-600', 'font-medium');
         }
@@ -119,14 +127,11 @@ function setupTextAnimations() {
 
 function setupInteractiveSurfaces() {
     const surfaces = document.querySelectorAll([
-        "main .group",
-        "main article",
+        "main a.group",
+        "main article.group",
         "main .review-card",
         "main .card",
-        "main .rounded-2xl",
-        "main .rounded-3xl",
-        "main .shadow-sm",
-        "main .shadow-xl",
+        "main [data-interactive-surface='true']",
     ].join(","));
 
     surfaces.forEach((surface) => {
@@ -507,40 +512,6 @@ function setupDynamicForms() {
     });
 }
 
-function setupAuthNavigation() {
-    const authLinks = Array.from(document.querySelectorAll('a[href="login"]'));
-    if (!authLinks.length) return;
-
-    fetch('/api/client-portal')
-        .then((response) => response.ok ? response.json() : null)
-        .then((payload) => {
-            if (!payload || !payload.account) return;
-
-            const onPortalPage = window.location.pathname.endsWith('client-portal.html');
-
-            authLinks.forEach((link) => {
-                if (onPortalPage) {
-                    link.textContent = 'Log Out';
-                    link.href = '#';
-                    link.dataset.authAction = 'logout';
-                    link.onclick = async (event) => {
-                        event.preventDefault();
-                        await logoutClientSession();
-                    };
-                    return;
-                }
-
-                link.textContent = 'Client Portal';
-                link.href = '/client-portal';
-                delete link.dataset.authAction;
-                link.onclick = null;
-            });
-        })
-        .catch(() => {
-            // Keep the default Login links when no active session exists.
-        });
-}
-
 function setupLiveValidation(form) {
     const fields = Array.from(form.querySelectorAll('input[name]:not([type="hidden"]):not([type="checkbox"]), textarea[name]'));
 
@@ -599,245 +570,6 @@ function setFormStatus(statusNode, tone, message) {
 
     statusNode.className = `md:col-span-2 form-status form-status--${tone}`;
     statusNode.textContent = message;
-}
-
-function setupPortalLogin() {
-    const form = document.querySelector('[data-portal-login]');
-    if (!form) return;
-
-    const emailField = form.querySelector('[name="email"]');
-    const passwordField = form.querySelector('[name="password"]');
-    const submitButton = form.querySelector('button[type="submit"]');
-    const statusNode = form.querySelector('[data-login-status]');
-    const submitLabel = submitButton ? submitButton.textContent.trim() : '';
-
-    form.noValidate = true;
-    if (submitButton) {
-        submitButton.classList.add('form-submit');
-    }
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        const email = emailField ? emailField.value.trim() : '';
-        const password = passwordField ? passwordField.value.trim() : '';
-
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            setPortalStatus(statusNode, 'error', 'Enter a valid email address to continue.');
-            if (emailField) emailField.focus();
-            return;
-        }
-
-        if (!password || password.length < 6) {
-            setPortalStatus(statusNode, 'error', 'Enter your password to continue.');
-            if (passwordField) passwordField.focus();
-            return;
-        }
-
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.classList.add('is-loading');
-            submitButton.setAttribute('aria-busy', 'true');
-            submitButton.textContent = 'Signing In';
-        }
-
-        setPortalStatus(statusNode, 'pending', 'Verifying your account...');
-
-        try {
-            const response = await fetch('/api/client-login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ email, password })
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                throw new Error(result.message || 'We could not sign you in right now.');
-            }
-
-            setPortalStatus(statusNode, 'success', 'Login successful. Opening your client portal...');
-
-            window.setTimeout(() => {
-                window.location.href = '/client-portal';
-            }, 450);
-        } catch (error) {
-            setPortalStatus(statusNode, 'error', error.message || 'We could not sign you in right now.');
-        } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.classList.remove('is-loading');
-                submitButton.removeAttribute('aria-busy');
-                submitButton.textContent = submitLabel;
-            }
-        }
-    });
-}
-
-function setupClientPortal() {
-    const portalRoot = document.querySelector('[data-client-portal]');
-    if (!portalRoot) return;
-
-    const statusNode = document.querySelector('[data-portal-status]');
-    setPortalStatus(statusNode, 'pending', 'Loading client account details...');
-
-    fetch('/api/client-portal')
-        .then(async (response) => {
-            const payload = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                throw new Error(payload.message || 'Please log in to view the client portal.');
-            }
-
-            return payload;
-        })
-        .then((payload) => {
-            if (!payload || !payload.account) {
-                throw new Error('Please log in to view the client portal.');
-            }
-
-            renderClientPortal(payload.account);
-            setPortalStatus(statusNode, 'success', 'Client account loaded.');
-        })
-        .catch((error) => {
-            setPortalStatus(statusNode, 'error', error.message || 'Please log in to view the client portal.');
-
-            window.setTimeout(() => {
-                window.location.href = '/login';
-            }, 700);
-        });
-}
-
-function renderClientPortal(account) {
-    const fields = {
-        companyName: document.getElementById('portal-company-name'),
-        contactName: document.getElementById('portal-contact-name'),
-        portalEmail: document.getElementById('portal-email'),
-        portalStatus: document.getElementById('portal-status-chip'),
-        planName: document.getElementById('portal-plan-name'),
-        planSummary: document.getElementById('portal-plan-summary'),
-        nextPaymentDate: document.getElementById('portal-payment-date'),
-        invoiceStatus: document.getElementById('portal-invoice-status'),
-        paymentAmount: document.getElementById('portal-payment-amount'),
-        supportContact: document.getElementById('portal-support-contact')
-    };
-
-    Object.entries(fields).forEach(([key, node]) => {
-        if (!node) return;
-        const sourceKey = key === 'portalEmail' ? 'email' : key;
-        node.textContent = account[sourceKey] || '';
-    });
-
-    const paymentLink = document.getElementById('portal-payment-link');
-    if (paymentLink && account.paymentLink) {
-        paymentLink.href = account.paymentLink;
-    }
-
-    const latestInvoice = document.getElementById('portal-latest-invoice');
-    if (latestInvoice && account.latestInvoice) {
-        latestInvoice.textContent = `${account.latestInvoice.id} | ${account.latestInvoice.amount} | ${account.latestInvoice.status}`;
-    }
-
-    const invoicesNode = document.getElementById('portal-invoices');
-    if (invoicesNode) {
-        invoicesNode.innerHTML = '';
-
-        (account.invoices || []).forEach((invoice) => {
-            const row = document.createElement('div');
-            row.className = 'grid grid-cols-1 gap-4 rounded-2xl bg-surface-container-low p-6 md:grid-cols-[1.4fr,1fr,0.8fr,auto] md:items-center';
-            row.innerHTML = `
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">${escapeMarkup(invoice.id)}</p>
-                    <p class="mt-2 text-lg font-bold text-on-surface">${escapeMarkup(invoice.period)}</p>
-                </div>
-                <p class="font-semibold text-on-surface">${escapeMarkup(invoice.amount)}</p>
-                <p class="text-sm font-bold uppercase tracking-widest ${invoice.status === 'Paid' ? 'text-green-700' : 'text-primary'}">${escapeMarkup(invoice.status)}</p>
-                <a class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-bold text-primary shadow-sm hover:bg-primary hover:text-white transition-colors" href="${escapeAttribute(invoice.url || '#')}">View Invoice</a>
-            `;
-            invoicesNode.appendChild(row);
-        });
-    }
-
-    const servicesNode = document.getElementById('portal-services');
-    if (servicesNode) {
-        servicesNode.innerHTML = '';
-
-        (account.services || []).forEach((service) => {
-            const card = document.createElement('article');
-            card.className = 'rounded-3xl bg-surface-container-lowest p-8 shadow-sm';
-            card.innerHTML = `
-                <div class="mb-6 flex items-center justify-between gap-4">
-                    <h3 class="text-2xl font-extrabold text-on-surface">${escapeMarkup(service.name)}</h3>
-                    <span class="rounded-full bg-secondary-container px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-on-secondary-container">${escapeMarkup(service.state)}</span>
-                </div>
-                <p class="text-on-surface-variant leading-relaxed">${escapeMarkup(service.summary)}</p>
-                <div class="mt-6 rounded-2xl bg-surface-container-low p-5">
-                    <p class="text-xs font-bold uppercase tracking-widest text-primary">Next Step</p>
-                    <p class="mt-3 text-sm font-medium text-on-surface">${escapeMarkup(service.nextStep)}</p>
-                </div>
-                <div class="mt-6 rounded-2xl border border-dashed border-outline-variant/50 p-5">
-                    <p class="text-sm font-semibold text-on-surface">Dashboard preview</p>
-                    <p class="mt-2 text-sm text-on-surface-variant">This space can surface campaign charts, SEO progress, content calendars, tickets, or store operations data as the account grows.</p>
-                </div>
-            `;
-            servicesNode.appendChild(card);
-        });
-    }
-}
-
-function setPortalStatus(node, tone, message) {
-    if (!node) return;
-
-    node.className = `form-status form-status--${tone}`;
-    node.textContent = message;
-}
-
-function setupPortalLogout() {
-    const button = document.querySelector('[data-portal-logout]');
-    if (!button) return;
-
-    const defaultLabel = button.textContent.trim();
-    button.classList.add('form-submit');
-
-    button.addEventListener('click', async () => {
-        button.disabled = true;
-        button.classList.add('is-loading');
-        button.textContent = 'Signing Out';
-
-        try {
-            await logoutClientSession(false);
-        } finally {
-            button.disabled = false;
-            button.classList.remove('is-loading');
-            button.textContent = defaultLabel;
-        }
-    });
-}
-
-async function logoutClientSession(redirect = true) {
-    try {
-        await fetch('/api/client-logout', { method: 'POST' });
-    } finally {
-        if (redirect) {
-            window.location.href = 'login';
-        }
-    }
-}
-
-function escapeMarkup(value) {
-    return String(value || '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#39;');
-}
-
-function escapeAttribute(value) {
-    return escapeMarkup(value);
 }
 
 function validateForm(form, revealMessages) {
