@@ -1,4 +1,5 @@
-﻿import StaticHtmlPage, { loadStaticHtmlProps } from "../components/StaticHtmlPage";
+﻿import StaticHtmlPage from "../components/StaticHtmlPage";
+import { loadStaticHtmlProps } from "../lib/loadStaticHtml";
 
 export async function getStaticProps() {
   return loadStaticHtmlProps("blog.html");
