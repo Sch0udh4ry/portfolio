@@ -146,6 +146,9 @@ export default function StaticHtmlPage({
     <>
       <Head>
         <title>{title}</title>
+        <link rel="icon" type="image/png" href="/assets/Logo.png" />
+        <link rel="shortcut icon" type="image/png" href="/assets/Logo.png" />
+        <link rel="apple-touch-icon" href="/assets/Logo.png" />
         {description ? <meta name="description" content={description} /> : null}
         {keywords ? <meta name="keywords" content={keywords} /> : null}
         {canonical ? <link rel="canonical" href={canonical} /> : null}
