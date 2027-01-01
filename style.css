@@ -156,32 +156,39 @@ body.editorial :focus-visible {
   transform: scale(0.98);
 }
 
-.ec-btn-primary {
+body.editorial .ec-btn-primary,
+body.editorial a.ec-btn-primary {
   background: var(--ec-ink);
   color: var(--ec-bg);
 }
 
-.ec-btn-primary:hover {
+body.editorial .ec-btn-primary:hover,
+body.editorial a.ec-btn-primary:hover {
   background: var(--ec-accent);
   color: var(--ec-surface);
 }
 
-.ec-btn-accent {
+body.editorial .ec-btn-accent,
+body.editorial a.ec-btn-accent {
   background: var(--ec-accent);
   color: var(--ec-surface);
 }
 
-.ec-btn-accent:hover {
+body.editorial .ec-btn-accent:hover,
+body.editorial a.ec-btn-accent:hover {
   background: var(--ec-accent-hover);
+  color: var(--ec-surface);
 }
 
-.ec-btn-outline {
+body.editorial .ec-btn-outline,
+body.editorial a.ec-btn-outline {
   background: transparent;
   color: var(--ec-ink);
   border-color: var(--ec-border-strong);
 }
 
-.ec-btn-outline:hover {
+body.editorial .ec-btn-outline:hover,
+body.editorial a.ec-btn-outline:hover {
   border-color: var(--ec-ink);
   background: rgba(25, 24, 21, 0.04);
 }
@@ -738,14 +745,16 @@ body.editorial .ec-cta-band p {
   flex-shrink: 0;
 }
 
-.ec-cta-band .ec-btn-outline {
+body.editorial .ec-cta-band .ec-btn-outline,
+body.editorial .ec-cta-band a.ec-btn-outline {
   color: var(--ec-bg);
-  border-color: rgba(241, 235, 224, 0.3);
+  border-color: rgba(241, 235, 224, 0.35);
 }
 
-.ec-cta-band .ec-btn-outline:hover {
+body.editorial .ec-cta-band .ec-btn-outline:hover,
+body.editorial .ec-cta-band a.ec-btn-outline:hover {
   border-color: var(--ec-bg);
-  background: rgba(241, 235, 224, 0.08);
+  background: rgba(241, 235, 224, 0.1);
 }
 
 /* ==========================================================================

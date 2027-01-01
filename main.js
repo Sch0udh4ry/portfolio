@@ -236,7 +236,7 @@ async function loadSharedComponent(id, file) {
     const placeholder = document.getElementById(id);
     if (!placeholder) return;
 
-    const cacheKey = `shared-component:v2:${file}`;
+    const cacheKey = `shared-component:v3:${file}`;
 
     try {
         const cachedMarkup = sessionStorage.getItem(cacheKey);
