@@ -5,8 +5,8 @@
 
 async function initSite() {
     const components = [
-        { id: 'navbar-placeholder', file: 'nav.html' },
-        { id: 'footer-placeholder', file: 'footer.html' }
+        { id: 'navbar-placeholder', file: '/nav.html' },
+        { id: 'footer-placeholder', file: '/footer.html' }
     ];
 
     await Promise.all(components.map(({ id, file }) => loadSharedComponent(id, file)));
@@ -34,10 +34,17 @@ function setupNavbar() {
     if (menuBtn && mobileMenu) {
         menuBtn.onclick = (e) => {
             e.preventDefault();
-            const isHidden = mobileMenu.classList.toggle('hidden');
-            menuBtn.setAttribute('aria-expanded', String(!isHidden));
+            const isEditorial = mobileMenu.classList.contains('ec-mobile-menu');
+            let isOpen;
+            if (isEditorial) {
+                isOpen = mobileMenu.classList.toggle('is-open');
+            } else {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                isOpen = !isHidden;
+            }
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
             const icon = menuBtn.querySelector('.material-symbols-outlined');
-            if (icon) icon.textContent = isHidden ? 'menu' : 'close';
+            if (icon) icon.textContent = isOpen ? 'close' : 'menu';
         };
     }
 
@@ -55,8 +62,11 @@ function setupNavbar() {
         const href = link.getAttribute('href');
         if (!href || href.startsWith('http') || href.startsWith('#')) return;
         if (normalizePath(href) === currentPage) {
-            link.classList.add('text-blue-600', 'font-bold', 'border-b-2', 'border-blue-600', 'pb-1');
-            link.classList.remove('text-slate-600', 'font-medium');
+            link.classList.add('is-active');
+            if (!document.body.classList.contains('editorial')) {
+                link.classList.add('text-blue-600', 'font-bold', 'border-b-2', 'border-blue-600', 'pb-1');
+                link.classList.remove('text-slate-600', 'font-medium');
+            }
         }
     });
 }
@@ -227,7 +237,7 @@ async function loadSharedComponent(id, file) {
     const placeholder = document.getElementById(id);
     if (!placeholder) return;
 
-    const cacheKey = `shared-component:${file}`;
+    const cacheKey = `shared-component:v2:${file}`;
 
     try {
         const cachedMarkup = sessionStorage.getItem(cacheKey);

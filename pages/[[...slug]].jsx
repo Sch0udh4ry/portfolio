@@ -155,7 +155,7 @@ export default function StaticHtmlPage({
         {(twitterTags || []).map((tag) => (
           <meta key={tag.name} name={tag.name} content={tag.content} />
         ))}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
         <link rel="stylesheet" href="/style.css" />
         {ldJsonBlocks.map((json, index) => (
@@ -166,10 +166,12 @@ export default function StaticHtmlPage({
           />
         ))}
       </Head>
-      <Script
-        src="https://cdn.tailwindcss.com?plugins=forms,container-queries"
-        strategy="beforeInteractive"
-      />
+      {tailwindConfig ? (
+        <Script
+          src="https://cdn.tailwindcss.com?plugins=forms,container-queries"
+          strategy="beforeInteractive"
+        />
+      ) : null}
       {tailwindConfig ? (
         <Script
           id="tailwind-config"

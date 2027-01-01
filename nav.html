@@ -1,44 +1,41 @@
-<nav class="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0px_20px_40px_rgba(0,67,243,0.06)]">
-    <div class="flex justify-between items-center w-full px-6 lg:px-8 py-4 max-w-full mx-auto gap-4">
-        <a href="/" class="flex items-center gap-3 shrink-0" aria-label="Pure Reach home">
-            <img src="/assets/Logo.png" alt="Pure Reach" class="h-12 w-auto object-contain" />
-            <span class="sr-only">Pure Reach by Sunil Choudhary</span>
-        </a>
-        
-        <div class="hidden lg:flex items-center gap-6">
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/">Home</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/services">Services</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/blog">Blog</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/ecommerce">E-commerce</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/support">Support</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/faq">FAQ</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/contact">Contact</a>
-            <a class="nav-link whitespace-nowrap text-slate-600 font-medium hover:text-blue-600 transition-colors" href="/about">About Sunil</a>
-        </div>
+<header class="ec-nav">
+  <div class="ec-container ec-nav-inner">
+    <a href="/" class="ec-brand" aria-label="Sunil Choudhary — Pure Reach Innovation home">
+      <span class="ec-brand-dot" aria-hidden="true"></span>
+      <span>Sunil Choudhary</span>
+    </a>
 
-        <div class="flex items-center gap-3 shrink-0">
-            <a class="bg-primary text-on-primary px-5 sm:px-6 py-2.5 rounded-xl font-bold tracking-tight whitespace-nowrap shadow-lg shadow-primary/20 hover:bg-primary-dim transition-all active:scale-95 inline-block" href="/faq#quote-form">Get a Quote</a>
-            
-            <button id="menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden text-slate-900 focus:outline-none p-1">
-                <span class="material-symbols-outlined text-3xl">menu</span>
-            </button>
-        </div>
-    </div>
+    <nav class="ec-nav-links" aria-label="Primary navigation">
+      <a class="nav-link" href="/services">Services</a>
+      <a class="nav-link" href="/ecommerce">E-commerce</a>
+      <a class="nav-link" href="/support">Support</a>
+      <a class="nav-link" href="/blog">Journal</a>
+      <a class="nav-link" href="/about">About</a>
+      <a class="nav-link" href="/faq">FAQ</a>
+      <a class="nav-link" href="/contact">Contact</a>
+    </nav>
 
-    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-8 py-8 space-y-5 shadow-xl max-h-[calc(100vh-5rem)] overflow-y-auto">
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/">Home</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/services">Services</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/blog">Blog</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/ecommerce">E-commerce</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/support">Support</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/faq">FAQ</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/about">About Sunil</a>
-        <a class="nav-link block text-lg font-bold text-slate-600 hover:text-primary transition-colors" href="/contact">Contact</a>
-        
-        <hr class="border-slate-100">
-        
-        <a href="/faq#quote-form" class="block w-full text-center bg-primary text-white py-4 rounded-xl font-black text-lg shadow-lg active:scale-95 transition-transform">
-            Get a Quote
-        </a>
+    <div class="ec-nav-actions">
+      <a class="ec-btn ec-btn-primary ec-btn-sm ec-nav-cta" href="/faq#quote-form">Get a Quote</a>
+      <button id="menu-btn" type="button" class="ec-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
     </div>
-</nav>
+  </div>
+
+  <div id="mobile-menu" class="ec-mobile-menu" role="navigation" aria-label="Mobile navigation">
+    <a class="nav-link" href="/">Home</a>
+    <a class="nav-link" href="/services">Services</a>
+    <a class="nav-link" href="/ecommerce">E-commerce</a>
+    <a class="nav-link" href="/support">Support</a>
+    <a class="nav-link" href="/blog">Journal</a>
+    <a class="nav-link" href="/about">About</a>
+    <a class="nav-link" href="/faq">FAQ</a>
+    <a class="nav-link" href="/contact">Contact</a>
+    <a class="ec-btn ec-btn-primary ec-mobile-cta" href="/faq#quote-form">Get a Quote</a>
+  </div>
+</header>
