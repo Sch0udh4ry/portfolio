@@ -718,14 +718,14 @@ body.editorial :focus-visible {
   }
 }
 
-.ec-cta-band h2 {
+body.editorial .ec-cta-band h2 {
   color: var(--ec-bg);
   font-size: clamp(1.9rem, 3.6vw, 2.75rem);
   max-width: 560px;
 }
 
-.ec-cta-band p {
-  color: #c8bfb0;
+body.editorial .ec-cta-band p {
+  color: #d6cec0;
   margin-top: 0.65rem;
   max-width: 520px;
   font-size: 0.96rem;

@@ -5,7 +5,6 @@ import Head from "next/head";
 import Script from "next/script";
 
 const ROOT_DIR = process.cwd();
-const PAGE_EXCLUDES = new Set(["nav.html", "footer.html"]);
 
 function extractMatch(pattern, source, fallback = "") {
   const match = source.match(pattern);
@@ -13,48 +12,15 @@ function extractMatch(pattern, source, fallback = "") {
 }
 
 function extractAll(pattern, source) {
-  return Array.from(source.matchAll(pattern)).map((match) => match[1].trim()).filter(Boolean);
+  return Array.from(source.matchAll(pattern))
+    .map((match) => match[1].trim())
+    .filter(Boolean);
 }
 
-function resolveSourceFile(slugParts) {
-  if (!slugParts?.length) return "index.html";
-
-  const slug = slugParts.join("/");
-  if (slug.endsWith(".html")) return slug;
-  return `${slug}.html`;
-}
-
-export async function getStaticPaths() {
-  const entries = fs.readdirSync(ROOT_DIR, { withFileTypes: true });
-  const htmlFiles = entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html") && !PAGE_EXCLUDES.has(entry.name))
-    .map((entry) => entry.name);
-
-  const paths = htmlFiles.flatMap((fileName) => {
-    if (fileName === "index.html") {
-      return [{ params: { slug: [] } }];
-    }
-
-    const extensionlessFileName = fileName.replace(/\.html$/i, "");
-
-    return [
-      { params: { slug: [extensionlessFileName] } },
-      { params: { slug: [fileName] } },
-    ];
-  });
-
-  return {
-    paths,
-    fallback: false,
-  };
-}
-
-export async function getStaticProps({ params }) {
-  const slugParts = params?.slug || [];
-  const sourceFile = resolveSourceFile(slugParts);
+export function loadStaticHtmlProps(sourceFile) {
   const filePath = path.join(ROOT_DIR, sourceFile);
 
-  if (!fs.existsSync(filePath) || PAGE_EXCLUDES.has(sourceFile)) {
+  if (!fs.existsSync(filePath)) {
     return { notFound: true };
   }
 
@@ -92,11 +58,6 @@ export async function getStaticProps({ params }) {
     /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
     html
   );
-  const tailwindConfig = extractMatch(
-    /<script[^>]*id=["']tailwind-config["'][^>]*>([\s\S]*?)<\/script>/i,
-    html,
-    ""
-  );
 
   return {
     props: {
@@ -108,8 +69,6 @@ export async function getStaticProps({ params }) {
       keywords,
       ldJsonBlocks,
       ogTags,
-      sourceFile,
-      tailwindConfig,
       title,
       twitterTags,
     },
@@ -125,7 +84,6 @@ export default function StaticHtmlPage({
   keywords,
   ldJsonBlocks,
   ogTags,
-  tailwindConfig,
   title,
   twitterTags,
 }) {
@@ -160,7 +118,10 @@ export default function StaticHtmlPage({
         ))}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+        />
         <link rel="stylesheet" href="/style.css" />
         {ldJsonBlocks.map((json, index) => (
           <script
