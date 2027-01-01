@@ -155,8 +155,9 @@ export default function StaticHtmlPage({
         {(twitterTags || []).map((tag) => (
           <meta key={tag.name} name={tag.name} content={tag.content} />
         ))}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" />
         <link rel="stylesheet" href="/style.css" />
         {ldJsonBlocks.map((json, index) => (
           <script
@@ -166,19 +167,6 @@ export default function StaticHtmlPage({
           />
         ))}
       </Head>
-      {tailwindConfig ? (
-        <Script
-          src="https://cdn.tailwindcss.com?plugins=forms,container-queries"
-          strategy="beforeInteractive"
-        />
-      ) : null}
-      {tailwindConfig ? (
-        <Script
-          id="tailwind-config"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: tailwindConfig }}
-        />
-      ) : null}
       <div dangerouslySetInnerHTML={{ __html: bodyMarkup }} />
       <Script src="/main.js" strategy="afterInteractive" />
     </>
