@@ -31,6 +31,8 @@ export default function StaticHtmlPage({
     <>
       <Head>
         <title>{title}</title>
+        <meta name="author" content="Sunil Choudhary" />
+        <meta name="robots" content="index, follow" />
         <link rel="icon" type="image/png" href="/assets/Logo.png" />
         <link rel="shortcut icon" type="image/png" href="/assets/Logo.png" />
         <link rel="apple-touch-icon" href="/assets/Logo.png" />
